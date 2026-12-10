@@ -2,10 +2,15 @@
 'use client';
 
 import { Element } from 'react-scroll';
+import { ServiceItem } from '@/lib/defaults';
 import AnimatedCard from './AnimatedCard';
 import { TextAnimate } from './ui/text-animate';
 
-export default function ServicesSection() {
+export default function ServicesSection({
+  services,
+}: {
+  services?: ServiceItem[];
+}) {
   return (
     <Element name="services">
       <section id="services" className="font-sans">
@@ -51,7 +56,7 @@ export default function ServicesSection() {
 
           {/* SERVICE CARDS */}
           <div className="[&>*]:transition-colors [&>*]:duration-300">
-            <AnimatedCard />
+            <AnimatedCard services={services} />
           </div>
         </div>
       </section>

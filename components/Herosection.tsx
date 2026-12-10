@@ -1,6 +1,7 @@
 'use client';
 
 import { Element, Link } from 'react-scroll';
+import { ProfileItem } from '@/lib/defaults';
 import AnimatedCodeCard from './AnimatedCodeCard';
 
 const skills = ['React', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL'];
@@ -12,7 +13,7 @@ const highlights = [
   'Built with Intention',
 ];
 
-export default function Herosection() {
+export default function Herosection({ profile }: { profile?: ProfileItem }) {
   return (
     <Element name='home'>
       <main className='hero-stage relative isolate overflow-hidden bg-[#f5f5f2] px-5 font-sans text-[#11110f] sm:px-8 lg:px-12'>
@@ -40,7 +41,7 @@ export default function Herosection() {
                 {'</>'}
               </span>
               <span className='text-[10px] font-extrabold tracking-[0.16em] sm:text-sm sm:tracking-[0.2em]'>
-                MONU PANWAR
+                {profile?.name || 'MONU PANWAR'}
               </span>
             </div>
 
@@ -48,11 +49,11 @@ export default function Herosection() {
               <span className='relative h-2 w-2 shrink-0 rounded-full bg-lime-500'>
                 <span className='absolute inset-0 animate-ping rounded-full bg-lime-500' />
               </span>
-              <span>OPEN TO OPPORTUNITIES</span>
+              <span>{profile?.availabilityText || 'OPEN TO OPPORTUNITIES'}</span>
             </div>
 
             <span className='hidden text-xs font-semibold tracking-[0.12em] text-neutral-500 lg:block'>
-              INDIA · WORLDWIDE
+              {profile?.location || 'INDIA · WORLDWIDE'}
             </span>
           </div>
 
@@ -63,7 +64,7 @@ export default function Herosection() {
               <div className='hero-enter mb-4 flex items-center gap-3'>
                 <span className='h-2 w-2 shrink-0 rounded-full bg-lime-500' />
                 <span className='text-[9px] font-bold uppercase tracking-[0.14em] text-neutral-500 sm:text-xs sm:tracking-[0.2em]'>
-                  Software Engineer · Creative Problem Solver
+                  {profile?.role || 'Software Engineer · Creative Problem Solver'}
                 </span>
               </div>
 
@@ -79,9 +80,8 @@ export default function Herosection() {
               </h1>
 
               <p className='hero-enter hero-delay-2 mt-5 max-w-[520px] border-l-[3px] border-lime-500 pl-4 text-sm leading-6 text-neutral-600 sm:text-base sm:leading-7'>
-                I turn complex ideas into clean interfaces, scalable
-                applications, and reliable digital products. From frontend
-                experiences to backend systems.
+                {profile?.tagline ||
+                  'I turn complex ideas into clean interfaces, scalable applications, and reliable digital products. From frontend experiences to backend systems.'}
               </p>
 
               {/* CTA buttons */}

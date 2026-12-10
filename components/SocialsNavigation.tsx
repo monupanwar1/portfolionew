@@ -1,25 +1,29 @@
 'use client';
 
 import { user } from '@/config/user';
+import { ProfileItem } from '@/lib/defaults';
 import { TextRoll } from '@/hooks/TextRoll';
 import Link from 'next/link';
 
-const socialsNavigationItems = [
-  {
-    name: 'Instagram',
-    href: user.socials.instagram,
-  },
-  {
-    name: 'LinkedIn',
-    href: user.socials.linkedin,
-  },
-  {
-    name: 'GitHub',
-    href: user.socials.github,
-  },
-];
-
-export default function SocialsNavigation() {
+export default function SocialsNavigation({
+  profile,
+}: {
+  profile?: ProfileItem;
+}) {
+  const socialsNavigationItems = [
+    {
+      name: 'Instagram',
+      href: profile?.twitterUrl || user.socials.instagram,
+    },
+    {
+      name: 'LinkedIn',
+      href: profile?.linkedinUrl || user.socials.linkedin,
+    },
+    {
+      name: 'GitHub',
+      href: profile?.githubUrl || user.socials.github,
+    },
+  ];
   return (
     <section className='mt-4 font-sans'>
       <ul className='space-y-4'>

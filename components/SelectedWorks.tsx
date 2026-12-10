@@ -1,10 +1,15 @@
 'use client';
 
 import { Element } from 'react-scroll';
+import { ProjectItem } from '@/lib/defaults';
 import ScrollImage from './ScrollImage';
 import { TextAnimate } from './ui/text-animate';
 
-export default function SelectedWorks() {
+export default function SelectedWorks({
+  projects,
+}: {
+  projects?: ProjectItem[];
+}) {
   return (
     <Element name='works'>
       <section id='works' className='min-h-screen font-sans'>
@@ -50,7 +55,7 @@ export default function SelectedWorks() {
         </div>
 
         {/* PROJECT CARDS — unchanged */}
-        <ScrollImage />
+        <ScrollImage projects={projects} />
       </section>
     </Element>
   );

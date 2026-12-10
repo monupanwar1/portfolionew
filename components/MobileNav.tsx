@@ -8,9 +8,12 @@ import { Link } from 'react-scroll';
 
 export default function MobileNav({
   navItems,
+  resumeUrl,
 }: {
   navItems: { label: string; href: string }[];
+  resumeUrl?: string;
 }) {
+  const resumeHref = resumeUrl || user.resume;
   const [open, setOpen] = useState(false);
 
   return (
@@ -79,7 +82,7 @@ export default function MobileNav({
                 variant='default'
                 className='mt-8'
                 onClick={() => {
-                  window.open(user.resume, '_blank');
+                  window.open(resumeHref, '_blank');
                 }}
               >
                 <TextRoll center>Resume</TextRoll>

@@ -15,7 +15,8 @@ const navItems = [
   { label: 'Contact', href: 'contact' },
 ];
 
-export default function Header() {
+export default function Header({ resumeUrl }: { resumeUrl?: string }) {
+  const resumeHref = resumeUrl || user.resume;
   return (
     <header className='sticky top-0 z-50 p-4 font-sans'>
       <div className='mx-auto flex max-w-xl items-center justify-between rounded-full border border-neutral-200 bg-white p-1.5 pl-4'>
@@ -62,7 +63,7 @@ export default function Header() {
           <Button
             className='rounded-full bg-lime-400 font-semibold text-neutral-950 transition-colors duration-300 hover:bg-lime-300'
             onClick={() =>
-              window.open(user.resume, '_blank', 'noopener,noreferrer')
+              window.open(resumeHref, '_blank', 'noopener,noreferrer')
             }
           >
             <TextRoll center>Download Resume</TextRoll>
@@ -71,7 +72,7 @@ export default function Header() {
 
         {/* MOBILE MENU */}
         <div className='md:hidden'>
-          <MobileNav navItems={navItems} />
+          <MobileNav navItems={navItems} resumeUrl={resumeHref} />
         </div>
       </div>
     </header>

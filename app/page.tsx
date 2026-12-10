@@ -6,18 +6,23 @@ import Herosection from '@/components/Herosection';
 import SelectedWorks from '@/components/SelectedWorks';
 import ServicesSection from '@/components/ServiceSection';
 import SkillsSection from '@/components/SkillsSection';
+import { getPortfolioData } from '@/lib/portfolio-data';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const data = await getPortfolioData();
+
   return (
     <main className='cursor-pointer'>
-      <Header />
-      <Herosection />
-      <ServicesSection />
-      <SelectedWorks />
-      <SkillsSection />
-      <Aboutme />
+      <Header resumeUrl={data.profile.resumeUrl} />
+      <Herosection profile={data.profile} />
+      <ServicesSection services={data.services} />
+      <SelectedWorks projects={data.projects} />
+      <SkillsSection skills={data.skills} />
+      <Aboutme experiences={data.experiences} profile={data.profile} />
       <ContactSection />
-      <Footer />
+      <Footer profile={data.profile} />
     </main>
   );
 }

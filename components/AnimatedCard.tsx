@@ -287,6 +287,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useState } from 'react';
+import { DEFAULT_SERVICES, ServiceItem } from '@/lib/defaults';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -336,7 +337,13 @@ const cards: Cards[] = [
   },
 ];
 
-export default function AnimatedCard() {
+export default function AnimatedCard({
+  services,
+}: {
+  services?: ServiceItem[];
+}) {
+  const cards: Cards[] =
+    services && services.length > 0 ? services : DEFAULT_SERVICES;
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
 
   useGSAP(() => {

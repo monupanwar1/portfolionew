@@ -1,33 +1,24 @@
 'use client';
 
 import { Element } from 'react-scroll';
+import {
+  DEFAULT_EXPERIENCES,
+  ExperienceItem,
+  ProfileItem,
+} from '@/lib/defaults';
 import { TextAnimate } from './ui/text-animate';
 
-const experiences = [
-  {
-    role: 'Frontend Developer Intern',
-    company: 'ThunderTribes · Lashvae',
-    period: 'May 2026 — Aug 2026',
-    type: 'Internship',
-    highlights: [
-      'Shipped 10+ UI features across Dashboard v2 and the Lashvae website revamp.',
-      'Built a unified chat experience supporting 6+ social platforms and integrated REST APIs.',
-      'Deployed frontend and backend applications using Docker and Nginx.',
-    ],
-  },
-  {
-    role: 'Freelance Full-Stack Developer',
-    company: 'Self-employed · Remote',
-    period: '2026 — Present',
-    type: 'Freelance',
-    highlights: [
-      'Build full-stack applications using Next.js, TypeScript, Node.js, Prisma, and PostgreSQL.',
-      'Implement authentication, REST APIs, database operations, and reusable UI components.',
-    ],
-  },
-];
-
-export default function Aboutme() {
+export default function Aboutme({
+  experiences: propExperiences,
+  profile,
+}: {
+  experiences?: ExperienceItem[];
+  profile?: ProfileItem;
+}) {
+  const experiences =
+    propExperiences && propExperiences.length > 0
+      ? propExperiences
+      : DEFAULT_EXPERIENCES;
   return (
     <Element name='about'>
       <section className='overflow-hidden bg-[#080807] px-4 py-16 font-sans text-white sm:px-6 md:px-8 md:py-24'>
@@ -57,18 +48,13 @@ export default function Aboutme() {
 
               <div className='flex max-w-2xl flex-col gap-5 text-sm font-medium leading-7 text-white/65 sm:text-base sm:leading-8'>
                 <TextAnimate animation='slideUp' by='word'>
-                  I&apos;m a full-stack software engineer who builds modern,
-                  high-performance web applications using Next.js, React,
-                  TypeScript, and Node.js. I enjoy turning complex ideas into
-                  scalable products with clean interfaces, reliable APIs, and
-                  maintainable code.
+                  {profile?.bio1 ||
+                    "I'm a full-stack software engineer who builds modern, high-performance web applications using Next.js, React, TypeScript, and Node.js. I enjoy turning complex ideas into scalable products with clean interfaces, reliable APIs, and maintainable code."}
                 </TextAnimate>
 
                 <TextAnimate animation='slideUp' by='word'>
-                  From shipping product features during my frontend internship
-                  to building full-stack applications independently, I focus on
-                  solving real-world problems and delivering software that is
-                  both functional and intuitive.
+                  {profile?.bio2 ||
+                    'From shipping product features during my frontend internship to building full-stack applications independently, I focus on solving real-world problems and delivering software that is both functional and intuitive.'}
                 </TextAnimate>
               </div>
 

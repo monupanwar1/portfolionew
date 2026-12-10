@@ -1,10 +1,11 @@
 'use client';
 import { Link } from 'react-scroll';
+import { ProfileItem } from '@/lib/defaults';
 import Clock from './Clock';
 import MenuNavigation from './MenuNavigation';
 import SocialNavigation from './SocialsNavigation';
 
-export default function Footer() {
+export default function Footer({ profile }: { profile?: ProfileItem }) {
   return (
     <footer className='relative isolate overflow-hidden bg-[#f0f0e9] px-5 pb-6 pt-14 font-sans text-[#171714] sm:px-8 md:px-12 md:pt-20'>
       {/* Background details */}
@@ -100,7 +101,7 @@ export default function Footer() {
               Follow along
             </h3>
             <div className='footer-nav'>
-              <SocialNavigation />
+              <SocialNavigation profile={profile} />
             </div>
           </div>
 

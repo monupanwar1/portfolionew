@@ -1,73 +1,18 @@
 'use client';
 
 import { TextRoll } from '@/hooks/TextRoll';
+import { DEFAULT_SKILLS, SkillGroupItem } from '@/lib/defaults';
 import { TextAnimate } from './ui/text-animate';
 
-const skills = [
-  {
-    title: 'Languages',
-    description: ['JavaScript', 'TypeScript', 'C++', 'Go', 'HTML5', 'CSS3'],
-  },
-  {
-    title: 'Frontend',
-    description: [
-      'React.js',
-      'Next.js',
-      'Tailwind CSS',
-      'shadcn/ui',
-      'Framer Motion',
-      'GSAP',
-    ],
-  },
-  {
-    title: 'Backend',
-    description: [
-      'Node.js',
-      'Express.js',
-      'REST APIs',
-      'Go REST APIs',
-      'JWT Authentication',
-      'Prisma',
-    ],
-  },
-  {
-    title: 'Databases',
-    description: [
-      'PostgreSQL',
-      'MongoDB',
-      'SQLite',
-      'Supabase',
-      'Redis',
-      'GORM',
-    ],
-  },
-  {
-    title: 'Tools & DevOps',
-    description: [
-      'Git',
-      'GitHub',
-      'Postman',
-      'Docker',
-      'Vercel',
-      'CI/CD',
-      'Linux',
-      'Kafka',
-    ],
-  },
-  {
-    title: 'Core CS',
-    description: [
-      'Data Structures & Algorithms',
-      'OOP',
-      'DBMS',
-      'Operating Systems',
-      'Computer Networks',
-      'Problem Solving',
-    ],
-  },
-];
-
-export default function SkillsSection() {
+export default function SkillsSection({
+  skills: propSkills,
+}: {
+  skills?: SkillGroupItem[];
+}) {
+  const skills =
+    propSkills && propSkills.length > 0
+      ? propSkills.map((s) => ({ title: s.title, description: s.items }))
+      : DEFAULT_SKILLS.map((s) => ({ title: s.title, description: s.items }));
   return (
     <section className='bg-[#080807] px-4 py-20 font-sans text-white md:px-8 md:py-28'>
       <div className='grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-8'>
