@@ -86,3 +86,13 @@ model Profile {
   email            String
   updatedAt        DateTime @updatedAt
 }
+
+model UploadedFile {
+  id        String   @id @default(uuid())
+  fileName  String
+  mimeType  String
+  size      Int
+  folder    String   @default("projects")
+  data      Bytes
+  createdAt DateTime @default(now())
+}

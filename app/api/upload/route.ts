@@ -1,21 +1,21 @@
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/auth';
+import prisma from '@/lib/db';
 
 const ALLOWED_FOLDERS = new Set(['projects', 'resume']);
-const ALLOWED_EXTENSIONS = new Set([
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
-  '.gif',
-  '.mp4',
-  '.webm',
-  '.mov',
-  '.pdf',
-]);
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+const ALLOWED_MIME_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.pdf': 'application/pdf',
+};
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 
 export async function POST(req: Request) {
   const unauth = await requireAdminApi();
@@ -36,13 +36,14 @@ export async function POST(req: Request) {
 
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: 'File exceeds 50MB limit' },
+        { error: 'File exceeds 25MB limit' },
         { status: 400 },
       );
     }
 
     const ext = path.extname(file.name).toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(ext)) {
+    const fallbackMime = ALLOWED_MIME_BY_EXT[ext];
+    if (!fallbackMime) {
       return NextResponse.json(
         { error: `Unsupported file type: ${ext || 'unknown'}` },
         { status: 400 },
@@ -55,17 +56,28 @@ export async function POST(req: Request) {
       .replace(/-+/g, '-')
       .slice(0, 48);
 
-    const fileName = `${Date.now()}-${baseName || 'file'}${ext}`;
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
-    await mkdir(uploadDir, { recursive: true });
+    const fileName = `${baseName || 'file'}${ext}`;
+    const bytes = Buffer.from(await file.arrayBuffer());
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(uploadDir, fileName), buffer);
+    const saved = await prisma.uploadedFile.create({
+      data: {
+        fileName,
+        mimeType: file.type || fallbackMime,
+        size: file.size,
+        folder,
+        data: bytes,
+      },
+      select: {
+        id: true,
+        fileName: true,
+        size: true,
+      },
+    });
 
     return NextResponse.json({
-      url: `/uploads/${folder}/${fileName}`,
-      fileName,
-      size: file.size,
+      url: `/api/files/${saved.id}`,
+      fileName: saved.fileName,
+      size: saved.size,
     });
   } catch (err) {
     console.error('Upload error:', err);

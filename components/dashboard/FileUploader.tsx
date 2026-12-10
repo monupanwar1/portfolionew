@@ -40,9 +40,21 @@ export default function FileUploader({
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error || 'Upload failed');
+
+      let data: { url?: string; error?: string } = {};
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      }
+
+      if (!res.ok || !data.url) {
+        if (res.status === 413) {
+          toast.error(
+            'File is too large for Vercel upload (max ~4.5MB). Compress it or paste an external URL.',
+          );
+        } else {
+          toast.error(data.error || `Upload failed (${res.status})`);
+        }
         return;
       }
       onChange(data.url);

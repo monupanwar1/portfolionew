@@ -33,7 +33,10 @@ function ProjectCard({
           alt={card.projectName}
           height={900}
           width={800}
-          unoptimized={card.bgImage?.startsWith('/uploads/')}
+          unoptimized={
+            card.bgImage?.startsWith('/uploads/') ||
+            card.bgImage?.startsWith('/api/files/')
+          }
           className='h-[80vh] rounded-3xl border-2 border-white/10 object-cover opacity-35 transition-opacity duration-500 group-hover:opacity-45 md:h-[93vh]'
         />
         <div className='pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-t from-black/20 via-transparent to-transparent' />
