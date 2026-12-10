@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { upload as uploadToBlob } from '@vercel/blob/client';
 import toast from 'react-hot-toast';
 import { Upload, Loader2, ExternalLink } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,8 @@ type FileUploaderProps = {
   placeholder?: string;
 };
 
+const VERCEL_SERVERLESS_LIMIT = 4 * 1024 * 1024; // ~4MB
+
 export default function FileUploader({
   label,
   value,
@@ -25,13 +28,45 @@ export default function FileUploader({
 }: FileUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploading(true);
+    setProgress(null);
+
     try {
+      // 1. Prefer direct browser-to-Vercel-Blob upload (supports 10MB - 500MB+ videos)
+      const statusRes = await fetch('/api/blob/upload');
+      const statusData = (await statusRes.json().catch(() => ({}))) as {
+        configured?: boolean;
+      };
+
+      if (statusData.configured) {
+        const blob = await uploadToBlob(`${folder}/${file.name}`, file, {
+          access: 'public',
+          handleUploadUrl: '/api/blob/upload',
+          multipart: file.size > 5 * 1024 * 1024,
+          onUploadProgress: ({ percentage }) => {
+            setProgress(Math.round(percentage));
+          },
+        });
+        onChange(blob.url);
+        toast.success('Uploaded to cloud storage');
+        return;
+      }
+
+      // 2. Fallback to PostgreSQL upload when BLOB_READ_WRITE_TOKEN is not set
+      if (file.size > VERCEL_SERVERLESS_LIMIT) {
+        toast.error(
+          'File is over 4MB. Enable Vercel Blob Storage (BLOB_READ_WRITE_TOKEN) in Vercel for 10MB–500MB+ video uploads.',
+          { duration: 6000 },
+        );
+        return;
+      }
+
       const formData = new FormData();
       formData.append('file', file);
       formData.append('folder', folder);
@@ -48,21 +83,18 @@ export default function FileUploader({
       }
 
       if (!res.ok || !data.url) {
-        if (res.status === 413) {
-          toast.error(
-            'File is too large for Vercel upload (max ~4.5MB). Compress it or paste an external URL.',
-          );
-        } else {
-          toast.error(data.error || `Upload failed (${res.status})`);
-        }
+        toast.error(data.error || `Upload failed (${res.status})`);
         return;
       }
+
       onChange(data.url);
       toast.success('File uploaded');
-    } catch {
-      toast.error('Upload failed');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Upload failed';
+      toast.error(msg);
     } finally {
       setUploading(false);
+      setProgress(null);
       if (inputRef.current) inputRef.current.value = '';
     }
   }
@@ -97,7 +129,11 @@ export default function FileUploader({
             <Upload className='h-4 w-4' />
           )}
           <span className='ml-1.5 hidden sm:inline'>
-            {uploading ? 'Uploading' : 'Upload'}
+            {uploading
+              ? progress !== null
+                ? `${progress}%`
+                : 'Uploading'
+              : 'Upload'}
           </span>
         </Button>
         {value && (
